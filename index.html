@@ -37,9 +37,8 @@
   .soon { position: absolute; right: clamp(20px, 2.2vw, 44px); bottom: clamp(26px, 3.4vh, 48px); z-index: 2; font-size: 15px; font-weight: 700; background: rgba(0,0,0,.45); padding: 9px 16px; border-radius: 999px; }
 
   /* 가운데 작은 제목 */
-  .center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; background: #fff; color: var(--ink); padding: 12px 22px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: opacity .4s; }
-  .center b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-  .center span { display: block; margin-top: 2px; font-size: 13px; color: #6f6f6b; }
+  .center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; background: rgba(15,15,15,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; padding: 16px 30px; text-align: center; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.2); transition: opacity .4s; white-space: nowrap; }
+  .center span { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
   .grid.has-hover ~ .center { opacity: 0; }
 
   /* 체험 화면 */
@@ -58,7 +57,7 @@
 </head>
 <body>
 <div class="grid" id="grid"></div>
-<div class="center"><b>UX/UI 디자인 연구</b><span>보고 싶은 작품을 눌러 체험해 보세요</span></div>
+<div class="center"><span>보고 싶은 작품을 눌러 체험해 보세요!</span></div>
 
 <div class="play" id="play" aria-hidden="true">
   <div class="bar">
