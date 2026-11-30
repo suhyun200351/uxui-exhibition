@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX/UI 디자인 연구 · 웹 체험</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  /* 4명의 UX/UI 웹을 4등분 화면에서 보고 체험하는 전시용 페이지 (21인치 1920×1080, 11/30) */
+  :root { --ink: #151515; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0e0e0e; color: #fff; font-family: Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif; overflow: hidden; word-break: keep-all; }
+
+  /* 4등분: 마우스를 올린 칸의 줄·칸이 넓어짐 */
+  .grid { height: 100vh; display: grid; gap: 2px; background: #0e0e0e;
+          grid-template-columns: var(--c1, 1fr) var(--c2, 1fr); grid-template-rows: var(--r1, 1fr) var(--r2, 1fr);
+          transition: grid-template-columns .6s cubic-bezier(.2,.8,.2,1), grid-template-rows .6s cubic-bezier(.2,.8,.2,1); }
+  .q { position: relative; overflow: hidden; cursor: pointer; background: #222 center / cover no-repeat; outline: none; }
+  .q .bg { position: absolute; inset: 0; background: inherit; background-size: cover; background-position: center; transform: scale(1.001); transition: transform .8s cubic-bezier(.2,.8,.2,1), filter .5s; }
+  .grid.has-hover .q:not(.on) .bg { filter: brightness(.55) saturate(.8); }
+  .q.on .bg { transform: scale(1.03); }
+  .q::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.62) 100%); }
+  .q.empty { cursor: default; }
+
+  /* 왼쪽 아래: 앱 아이콘 + 제목 + 이름 */
+  .label { position: absolute; left: clamp(20px, 2.2vw, 44px); bottom: clamp(18px, 2.8vh, 40px); z-index: 2; display: flex; align-items: center; gap: clamp(14px, 1.1vw, 22px); }
+  .label img { width: clamp(60px, 4.4vw, 88px); height: auto; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,.35)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .q.on .label img { transform: scale(1.12); }
+  .label h2 { font-size: clamp(26px, 2vw, 40px); font-weight: 800; letter-spacing: -.035em; line-height: 1.15; text-shadow: 0 2px 16px rgba(0,0,0,.35); }
+  .label p { margin-top: 6px; font-size: clamp(15px, 1vw, 19px); font-weight: 500; opacity: .88; text-shadow: 0 1px 10px rgba(0,0,0,.35); }
+
+  /* 오른쪽 아래: 체험하기 */
+  .go { position: absolute; right: clamp(20px, 2.2vw, 44px); bottom: clamp(22px, 3vh, 44px); z-index: 2; display: inline-flex; align-items: center; height: 56px; padding: 0 26px;
+        background: #fff; color: var(--ink); font: 800 19px/1 inherit; border: 0; cursor: pointer; opacity: 0; transform: translateY(10px); transition: opacity .35s .1s, transform .35s .1s, background .2s; }
+  .q.on .go { opacity: 1; transform: none; }
+  .go:hover { background: #e9e9e6; }
+  .soon { position: absolute; right: clamp(20px, 2.2vw, 44px); bottom: clamp(26px, 3.4vh, 48px); z-index: 2; font-size: 15px; font-weight: 700; background: rgba(0,0,0,.45); padding: 9px 16px; border-radius: 999px; }
+
+  /* 가운데 작은 제목 */
+  .center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; background: #fff; color: var(--ink); padding: 12px 22px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: opacity .4s; }
+  .center b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+  .center span { display: block; margin-top: 2px; font-size: 13px; color: #6f6f6b; }
+  .grid.has-hover ~ .center { opacity: 0; }
+
+  /* 체험 화면 */
+  .play { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: #fff; visibility: hidden; opacity: 0; transform: scale(.98); transition: opacity .35s, transform .35s, visibility 0s .35s; }
+  .play.on { visibility: visible; opacity: 1; transform: none; transition: opacity .35s, transform .35s; }
+  .bar { flex: none; height: 60px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 20px; background: var(--ink); color: #fff; }
+  .back { justify-self: start; display: inline-flex; align-items: center; height: 42px; padding: 0 20px; background: #fff; color: var(--ink); font: 700 17px/1 inherit; border: 0; cursor: pointer; }
+  .back:hover { background: #e6e6e3; }
+  .bar .nm { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+  .bar .nm img { width: 30px; height: 30px; }
+  .bar .nm span { color: #9e9e99; font-weight: 500; }
+  .bar .tip { justify-self: end; font-size: 13px; color: #9e9e99; }
+  .play iframe { flex: 1; width: 100%; border: 0; display: block; }
+  @media (prefers-reduced-motion: reduce) { .grid, .q .bg, .go, .play { transition: none; } }
+</style>
+</head>
+<body>
+<div class="grid" id="grid"></div>
+<div class="center"><b>UX/UI 디자인 연구</b><span>보고 싶은 작품을 눌러 체험해 보세요</span></div>
+
+<div class="play" id="play" aria-hidden="true">
+  <div class="bar">
+    <button class="back" id="back" type="button">← 목록으로 돌아가기</button>
+    <div class="nm" id="nm"></div>
+    <div class="tip">Esc 키를 눌러도 돌아가요</div>
+  </div>
+  <iframe id="frame" title="웹 체험" allow="autoplay; fullscreen; clipboard-write"></iframe>
+</div>
+
+<script>
+  // ▼ 작품 목록: 왼쪽 위 → 오른쪽 위 → 왼쪽 아래 → 오른쪽 아래. 링크를 받으면 url만 채우면 됩니다.
+  var WORKS = [
+    { name: '하프물범의 하루', who: '김수아', url: 'https://ksa499.github.io/halfseal/',        shot: 'shot-halfseal.jpg', icon: 'icon-halfseal.png' },
+    { name: 'iewn (이은)',     who: '장유진', url: '',                                          shot: 'shot-iewn.jpg',     icon: 'icon-iewn.png' },
+    { name: '땡땡이 포켓',      who: '한소은', url: 'https://thdms3213.github.io/ddaeng/pocket/', shot: 'shot-pocket.jpg',   icon: 'icon-pocket.png' },
+    { name: 'F,LOG',           who: '김수현', url: 'https://suhyun200351.github.io/flog-web/',  shot: 'shot-flog.jpg',     icon: 'icon-flog.png' }
+  ];
+
+  var grid = document.getElementById('grid'), play = document.getElementById('play'), frame = document.getElementById('frame'), nm = document.getElementById('nm');
+  var BIG = '1.7fr', SMALL = '1fr';
+
+  WORKS.forEach(function (w, i) {
+    var q = document.createElement('div');
+    q.className = 'q' + (w.url ? '' : ' empty'); q.tabIndex = 0;
+    q.innerHTML = '<div class="bg" style="background-image:url(' + w.shot + ')"></div>' +
+      '<div class="label"><img src="' + w.icon + '" alt=""><div><h2>' + w.name + '</h2><p>' + w.who + '</p></div></div>' +
+      (w.url ? '<button class="go" type="button" tabindex="-1">체험하기 →</button>' : '<div class="soon">링크 준비 중</div>');
+    function on() {
+      grid.classList.add('has-hover');
+      [].forEach.call(grid.children, function (x) { x.classList.toggle('on', x === q); });
+      var col = i % 2, row = i < 2 ? 0 : 1;
+      grid.style.setProperty('--c1', col === 0 ? BIG : SMALL); grid.style.setProperty('--c2', col === 1 ? BIG : SMALL);
+      grid.style.setProperty('--r1', row === 0 ? BIG : SMALL); grid.style.setProperty('--r2', row === 1 ? BIG : SMALL);
+    }
+    q.addEventListener('mouseenter', on); q.addEventListener('focus', on);
+    if (w.url) {
+      q.addEventListener('click', function () { open(i); });
+      q.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
+    }
+    grid.appendChild(q);
+  });
+  function reset() {
+    grid.classList.remove('has-hover');
+    [].forEach.call(grid.children, function (x) { x.classList.remove('on'); });
+    ['--c1', '--c2', '--r1', '--r2'].forEach(function (k) { grid.style.removeProperty(k); });
+  }
+  grid.addEventListener('mouseleave', reset);
+
+  function open(i) {
+    var w = WORKS[i];
+    nm.innerHTML = '<img src="' + w.icon + '" alt="">' + w.name + ' <span>' + w.who + '</span>';
+    frame.src = w.url;
+    play.classList.add('on'); play.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { try { frame.focus(); } catch (e) {} }, 400);
+  }
+  function close() {
+    play.classList.remove('on'); play.setAttribute('aria-hidden', 'true'); reset();
+    setTimeout(function () { frame.src = 'about:blank'; }, 380);   // 다음 관람객은 처음부터
+  }
+  document.getElementById('back').addEventListener('click', close);
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && play.classList.contains('on')) close(); });
+</script>
+</body>
+</html>
