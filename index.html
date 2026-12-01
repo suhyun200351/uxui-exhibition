@@ -47,7 +47,7 @@
   .grid.has-hover ~ .center { opacity: 0; }
 
   /* 체험 화면 */
-  .play { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: #fff; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
+  .play { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: #3a3a38; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
   .play.on { visibility: visible; opacity: 1; transition: opacity .3s; }
   .bar { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 60px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 20px; background: rgba(15,15,15,.62); color: #fff; }
   .back { justify-self: start; display: inline-flex; align-items: center; height: 42px; padding: 0 20px; background: rgba(255,255,255,.12); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; cursor: pointer; }
@@ -56,7 +56,7 @@
   .bar .nm img { width: 30px; height: 30px; }
   .bar .nm span { color: rgba(255,255,255,.75); font-weight: 500; }
   .bar .tip { justify-self: end; font-size: 13px; color: rgba(255,255,255,.75); }
-  .play iframe { position: absolute; inset: 0; height: 100%; flex: none; width: 100%; border: 0; display: block; }
+  .play iframe { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; height: calc(100% - 60px); flex: none; width: 100%; border: 0; display: block; }
   @media (prefers-reduced-motion: reduce) { .grid, .q .bg, .go, .play { transition: none; } }
 </style>
 </head>
@@ -68,7 +68,7 @@
   <div class="bar">
     <button class="back" id="back" type="button">← 목록으로 돌아가기</button>
     <div class="nm" id="nm"></div>
-    <div class="tip">Esc 키를 눌러도 돌아가요</div>
+    <div></div>
   </div>
   <iframe id="frame" title="웹 체험" allow="autoplay; fullscreen; clipboard-write"></iframe>
 </div>
