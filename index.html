@@ -42,8 +42,9 @@
   .soon { position: absolute; right: clamp(20px, 2.2vw, 44px); bottom: clamp(26px, 3.4vh, 48px); z-index: 2; font-size: 15px; font-weight: 700; background: rgba(0,0,0,.45); padding: 9px 16px; border-radius: 999px; }
 
   /* 가운데 작은 제목 */
-  .center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; pointer-events: none; background: rgba(15,15,15,.58); color: #fff; padding: 16px 30px; text-align: center; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.2); transition: opacity .4s; white-space: nowrap; }
+  .center { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; cursor: default; background: rgba(15,15,15,.58); color: #fff; padding: 16px 30px; text-align: center; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.2); transition: opacity .4s; white-space: nowrap; }
   .center span { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .center::before { content: ''; position: absolute; inset: -70px -90px; border-radius: 999px; }   /* 가운데 쪽으로 오면 4칸 똑같이 */
   .grid.has-hover ~ .center { opacity: 0; }
 
   /* 체험 화면 */
@@ -111,6 +112,7 @@
     ['--c1', '--c2', '--r1', '--r2'].forEach(function (k) { grid.style.removeProperty(k); });
   }
   grid.addEventListener('mouseleave', reset);
+  document.querySelector('.center').addEventListener('mouseenter', reset);   // 가운데로 오면 4칸 똑같이 + 안내 문구
 
   function open(i) {
     var w = WORKS[i];
